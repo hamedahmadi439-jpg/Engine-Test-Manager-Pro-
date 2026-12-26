@@ -8,16 +8,18 @@ permissions:
 
 jobs:
   build:
+    # Build on a supported GitHub runner; target compatibility is experimental
+    # and must be verified on physical Windows 7 and Windows 10 machines.
     runs-on: windows-2022
 
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Set up Flutter
+      - name: Set up Flutter 3.24.0 (Dart 3.5)
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.22.0'
+          flutter-version: '3.24.0'
           cache: true
 
       - name: Enable Windows desktop
