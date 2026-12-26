@@ -62,8 +62,34 @@ String _passwordHash(String password, String salt) {
   return base64UrlEncode(result);
 }
 
+Future<void> _writeAppError(Object error, StackTrace stack) async {
+  try {
+    final base = Platform.isWindows
+        ? (Platform.environment['APPDATA'] ?? Directory.current.path)
+        : Directory.current.path;
+    final dir = Directory(p.join(base, 'EngineTestManagerPro'));
+    if (!await dir.exists()) await dir.create(recursive: true);
+    final file = File(p.join(dir.path, 'app_error.log'));
+    await file.writeAsString(
+      '\n[${DateTime.now().toIso8601String()}] $error\n$stack\n',
+      mode: FileMode.append,
+      flush: true,
+    );
+  } catch (_) {
+    // Diagnostics must never prevent the application from starting.
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    unawaited(_writeAppError(details.exception, details.stack ?? StackTrace.current));
+  };
+  ui.PlatformDispatcher.instance.onError = (error, stack) {
+    unawaited(_writeAppError(error, stack));
+    return true;
+  };
 
   if (Platform.isWindows ||
       Platform.isLinux ||
@@ -78,7 +104,7 @@ Future<void> main() async {
       size: Size(1280, 820),
       minimumSize: Size(980, 650),
       center: true,
-      title: 'Engine Test Manager Pro 2.3',
+      title: 'Engine Test Manager Pro 2.4',
     );
     await windowManager.waitUntilReadyToShow(windowOptions, () async {
       await windowManager.show();
@@ -1090,6 +1116,9 @@ class ShiftPage extends StatefulWidget {
 
 class _ShiftPageState extends State<ShiftPage> with WidgetsBindingObserver {
   List<Map<String, Object?>> rows = [];
+  String? loadError;
+  bool isLoading = true;
+  bool accessDenied = false;
 
   final TextEditingController _scanController = TextEditingController();
   final FocusNode _scanFocus = FocusNode();
@@ -1197,19 +1226,32 @@ class _ShiftPageState extends State<ShiftPage> with WidgetsBindingObserver {
   }
 
   Future<void> load() async {
-    final allowed = await DB.instance.canAccessShift(
-      widget.shift['id'] as int, widget.user['id'] as int, widget.admin,
-    );
-    if (!allowed) {
-      if (mounted) Navigator.pop(context);
-      return;
-    }
-    final result = await DB.instance.engines(widget.shift['id'] as int);
-
-    if (mounted) {
-      setState(() {
-        rows = result;
-      });
+    try {
+      final allowed = await DB.instance.canAccessShift(
+        widget.shift['id'] as int, widget.user['id'] as int, widget.admin,
+      );
+      if (!allowed) {
+        if (mounted) {
+          setState(() {
+            accessDenied = true;
+            isLoading = false;
+            loadError = 'این حساب اجازه دسترسی به این شیفت را ندارد.';
+          });
+        }
+        return;
+      }
+      final result = await DB.instance.engines(widget.shift['id'] as int);
+      if (mounted) {
+        setState(() {
+          rows = result;
+          loadError = null;
+          accessDenied = false;
+          isLoading = false;
+        });
+      }
+    } catch (error, stack) {
+      unawaited(_writeAppError(error, stack));
+      if (mounted) setState(() { loadError = error.toString(); isLoading = false; });
     }
   }
 
@@ -1248,6 +1290,27 @@ class _ShiftPageState extends State<ShiftPage> with WidgetsBindingObserver {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (isLoading || loadError != null)
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: isLoading ? blue.withValues(alpha: .10) : red.withValues(alpha: .12),
+                  border: Border.all(color: isLoading ? blue : red),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(children: [
+                  if (isLoading) const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                  if (isLoading) const SizedBox(width: 10),
+                  Expanded(child: Text(
+                    isLoading ? 'در حال بارگذاری اطلاعات شیفت...' : 'خطا / وضعیت دسترسی: $loadError',
+                    style: TextStyle(color: isLoading ? blue : red),
+                  )),
+                  if (!isLoading) TextButton.icon(onPressed: load, icon: const Icon(Icons.refresh), label: const Text('تلاش مجدد')),
+                  if (accessDenied) TextButton(onPressed: () => Navigator.pop(context), child: const Text('بازگشت')),
+                ]),
+              ),
             Wrap(
               spacing: 10,
               runSpacing: 8,
@@ -1304,12 +1367,15 @@ class _ShiftPageState extends State<ShiftPage> with WidgetsBindingObserver {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: ListView(
-                      children: shown
-                          .take((shown.length / 2).ceil())
-                          .map(card)
-                          .toList(),
-                    ),
+                    child: shown.isEmpty
+                        ? Center(child: Text(
+                            isLoading ? 'در حال آماده‌سازی فرم...' : 'هنوز موتوری در این شیفت ثبت نشده است. از «ثبت دستی» استفاده کنید یا بارکد موتور را اسکن کنید.',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: muted, height: 1.6),
+                          ))
+                        : ListView(
+                            children: shown.take((shown.length / 2).ceil()).map(card).toList(),
+                          ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
