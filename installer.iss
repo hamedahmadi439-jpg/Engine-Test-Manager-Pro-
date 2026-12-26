@@ -1,15 +1,16 @@
-; Engine Test Manager Pro 2.3
+; Engine Test Manager Pro 2.4
 #define MyAppName "Engine Test Manager Pro"
-#define MyAppVersion "2.3.0"
+#define MyAppVersion "2.4.0"
 #define MyAppExeName "engine_test_manager.exe"
 [Setup]
 AppId={{B3E55B20-7E34-4C63-A0E2-7A2200000001}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 DefaultDirName={autopf}\Engine Test Manager Pro
+MinVersion=6.1sp1
 DefaultGroupName={#MyAppName}
 OutputDir=Output
-OutputBaseFilename=Engine-Test-Manager-Pro-2.3-Setup
+OutputBaseFilename=Engine-Test-Manager-Pro-2.4-Setup
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
