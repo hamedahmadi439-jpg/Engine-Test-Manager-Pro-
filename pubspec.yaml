@@ -2,20 +2,24 @@ name: engine_test_manager
 description: Engine Test Manager Pro 2.4 offline Windows desktop application.
 publish_to: 'none'
 version: 2.4.0+5
+
 environment:
-  sdk: '>=3.3.0 <4.0.0'
+sdk: '>=3.5.0 <4.0.0'
+
 dependencies:
-  flutter:
-    sdk: flutter
-  sqflite_common_ffi: ^2.3.4+4
-  path: ^1.9.0
-  intl: ^0.19.0
-  crypto: ^3.0.6
-  window_manager: ^0.4.3
-  local_notifier: ^0.1.6
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^4.0.0
 flutter:
-  uses-material-design: true
+sdk: flutter
+sqflite_common_ffi: ^2.3.4+4
+path: ^1.9.0
+intl: ^0.19.0
+crypto: ^3.0.6
+window_manager: ^0.4.3
+local_notifier: ^0.1.6
+
+dev_dependencies:
+flutter_test:
+sdk: flutter
+flutter_lints: ^4.0.0
+
+flutter:
+uses-material-design: true
