@@ -380,7 +380,7 @@ class _MyAppState extends State<MyApp> {
   Map<String, Object?>? user;
 
   @override
-  Widget build(BuildContext c) {
+  Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Engine Test Manager Pro',
@@ -501,7 +501,7 @@ class _LoginState extends State<Login> {
   }
 
   @override
-  Widget build(BuildContext c) {
+  Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
         child: Container(
@@ -511,7 +511,7 @@ class _LoginState extends State<Login> {
             color: panel,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: gold.withValues(alpha: .4),
+              color: gold.withOpacity(.4),
             ),
           ),
           child: Column(
@@ -651,7 +651,7 @@ class _ShellState extends State<Shell> {
   }
 
   @override
-  Widget build(BuildContext c) {
+  Widget build(BuildContext context) {
     final pages = <Widget>[
       Dashboard(
         shifts: shifts,
@@ -737,7 +737,7 @@ class _ShellState extends State<Shell> {
   Widget nav(int i, IconData icon, String title) {
     return ListTile(
       selected: tab == i,
-      selectedTileColor: gold.withValues(alpha: .13),
+      selectedTileColor: gold.withOpacity(.13),
       leading: Icon(
         icon,
         color: tab == i ? gold : muted,
@@ -782,7 +782,7 @@ class Dashboard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext c) {
+  Widget build(BuildContext context) {
     final op = shifts.where(
       (s) => s['status'] == 'باز',
     ).length;
@@ -819,7 +819,7 @@ class Dashboard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               FilledButton.icon(
-                onPressed: () => create(c, refresh, open, operatorName, operatorId),
+                onPressed: () => create(context, refresh, open, operatorName, operatorId),
                 icon: const Icon(Icons.add),
                 label: const Text('شروع شیفت جدید'),
               ),
@@ -1029,7 +1029,7 @@ class _ArchiveState extends State<Archive> {
   String q = '';
 
   @override
-  Widget build(BuildContext c) {
+  Widget build(BuildContext context) {
     final list = widget.shifts.where((s) {
       return '${s['document_no']} '
           '${s['operator_name']} '
@@ -1256,7 +1256,7 @@ class _ShiftPageState extends State<ShiftPage> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext c) {
+  Widget build(BuildContext context) {
     final shown = rows.where((r) {
       return '${r['engine_no']}'.contains(q);
     }).toList();
@@ -1296,7 +1296,7 @@ class _ShiftPageState extends State<ShiftPage> with WidgetsBindingObserver {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: isLoading ? blue.withValues(alpha: .10) : red.withValues(alpha: .12),
+                  color: isLoading ? blue.withOpacity(.10) : red.withOpacity(.12),
                   border: Border.all(color: isLoading ? blue : red),
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -1427,7 +1427,7 @@ class _ShiftPageState extends State<ShiftPage> with WidgetsBindingObserver {
       child: ListTile(
         dense: true,
         leading: CircleAvatar(
-          backgroundColor: gold.withValues(alpha: .15),
+          backgroundColor: gold.withOpacity(.15),
           child: Text(
             '${r['row_no']}',
             style: const TextStyle(color: gold),
@@ -1513,7 +1513,7 @@ class _ShiftPageState extends State<ShiftPage> with WidgetsBindingObserver {
                   ),
                 ),
                 DropdownButtonFormField<String>(
-                  initialValue: result,
+                  value: result,
                   decoration: const InputDecoration(
                     labelText: 'نتیجه',
                   ),
@@ -1960,7 +1960,7 @@ class _UsersState extends State<Users> {
   }
 
   @override
-  Widget build(BuildContext c) {
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -2063,7 +2063,7 @@ class _UsersState extends State<Users> {
                   ),
                 ),
                 DropdownButtonFormField<String>(
-                  initialValue: role,
+                  value: role,
                   items: const [
                     DropdownMenuItem(
                       value: 'admin',
